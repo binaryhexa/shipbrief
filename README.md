@@ -1,36 +1,66 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ShipBrief
 
-## Getting Started
+**Turn GitHub commits into client-ready progress portals with built-in Scope-Creep Guard.**
 
-First, run the development server:
+Built for freelance developers and small software studios who want to stop writing Friday status emails and stop losing money to unpaid "one more quick tweak" requests.
+
+---
+
+## Quick Start
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open:
+- **Landing Page + Live GitHub Demo:** `http://localhost:3000`
+- **Developer Dashboard:** `http://localhost:3000/dashboard`
+- **Sample Client Portal:** `http://localhost:3000/p/acme-commerce-revamp`
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Optional environment variables (see `.env.example`):
+- `GITHUB_TOKEN` — increases GitHub API limit from 60 to 5,000 req/hr.
+- `OPENAI_API_KEY` — upgrades commit translation to LLM executive summaries (automatically falls back to the built-in smart rule translator when empty).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+---
 
-## Learn More
+## Modular Architecture
 
-To learn more about Next.js, take a look at the following resources:
+Every module is intentionally small, typed, and separated by responsibility:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```text
+src/
+├── types/project.ts              # Core domain models
+├── lib/
+│   ├── utils.ts                  # Pure formatting & repo parsing helpers
+│   ├── validation.ts             # Zod schemas for all API inputs
+│   ├── github/
+│   │   ├── client.ts             # GitHub API commit fetcher + graceful fallback
+│   │   └── translator.ts         # Commit-to-client translator (OpenAI + rule engine)
+│   └── storage/
+│       ├── repository.ts         # ProjectRepository interface (swap JSON -> Supabase here)
+│       ├── seed.ts               # Sample client project seed
+│       └── json-store.ts         # Local JSON persistence (data/shipbrief.json)
+├── components/
+│   ├── ui/                       # Button, Badge, Card primitives
+│   └── layout/                   # Navbar & Footer
+├── features/
+│   ├── landing/                  # Hero, LiveDemoWidget, FeatureGrid, Pricing, CTA
+│   ├── dashboard/                # Sidebar, CreateModal, GitHubSync, Milestones, ScopeGuard
+│   └── portal/                   # PortalView, Header, MilestoneTimeline, UpdateFeed, ScopeRequest
+└── app/
+    ├── page.tsx                  # Marketing Landing Page
+    ├── dashboard/page.tsx        # Developer Dashboard
+    ├── p/[slug]/page.tsx         # Shareable Client Portal
+    └── api/                      # REST endpoints (projects, sync, milestones, scope-requests, demo)
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+---
 
-## Deploy on Vercel
+## Go-To-Market & Selling Guide
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Read [docs/LAUNCH_PLAYBOOK.md](./docs/LAUNCH_PLAYBOOK.md) for the complete step-by-step guide covering:
+1. Deploying to Vercel & connecting Supabase
+2. Accepting global USD payments from Indonesia (Polar.sh / Lemon Squeezy)
+3. Recording your demo video
+4. Ready-to-use launch posts & outreach templates (Reddit, X, Hacker News, Product Hunt, DM outreach)
