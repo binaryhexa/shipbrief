@@ -1,10 +1,18 @@
 export type UserPlan = "starter" | "pro" | "lifetime";
+export type UserRole = "member" | "admin";
 
 export interface UserProfile {
   id: string;
   email: string;
+  fullName: string;
   agencyName: string;
+  avatarUrl: string;
+  websiteUrl: string;
+  bio: string;
+  role: UserRole;
   plan: UserPlan;
+  providers: string[];
+  createdAt?: string;
 }
 
 export type MilestoneStatus = "planned" | "in_progress" | "ready_for_review" | "approved";

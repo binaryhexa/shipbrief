@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { ArrowRight, GitBranch, Menu, X } from "lucide-react";
+import { ArrowRight, GitBranch, Menu, UserCog, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const NAV_LINKS = [
@@ -17,6 +17,7 @@ export function Navbar() {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const isDashboard = pathname?.startsWith("/dashboard");
+  const isSettings = pathname?.startsWith("/settings");
 
   return (
     <header className="sticky top-0 z-40 border-b border-zinc-200/80 bg-white/90 backdrop-blur-md">
@@ -47,24 +48,34 @@ export function Navbar() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <Link
-            href="/p/acme-commerce-revamp"
-            className="hidden sm:inline-flex h-9 items-center rounded-lg border border-zinc-200 bg-white px-3.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50 transition-colors"
-          >
-            Client View
-          </Link>
+          {isDashboard || isSettings ? (
+            <Link
+              href={isSettings ? "/dashboard" : "/settings"}
+              className="hidden sm:inline-flex h-9 items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-3.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50 transition-colors"
+            >
+              <UserCog className="h-3.5 w-3.5" />
+              {isSettings ? "Dashboard" : "Account Settings"}
+            </Link>
+          ) : (
+            <Link
+              href="/p/acme-commerce-revamp"
+              className="hidden sm:inline-flex h-9 items-center rounded-lg border border-zinc-200 bg-white px-3.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50 transition-colors"
+            >
+              Client View
+            </Link>
+          )}
 
           <Link
-            href={isDashboard ? "/" : "/dashboard"}
+            href={isDashboard || isSettings ? "/" : "/dashboard"}
             className={cn(
               "inline-flex h-9 items-center gap-1.5 rounded-lg px-3.5 text-xs font-medium transition-colors",
-              isDashboard
+              isDashboard || isSettings
                 ? "border border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100"
                 : "bg-zinc-900 text-white hover:bg-zinc-800"
             )}
           >
-            {isDashboard ? "← Back to Home" : "Open Dashboard"}
-            {!isDashboard && <ArrowRight className="h-3.5 w-3.5" />}
+            {isDashboard || isSettings ? "← Back to Home" : "Open Dashboard"}
+            {!(isDashboard || isSettings) && <ArrowRight className="h-3.5 w-3.5" />}
           </Link>
 
           <button
@@ -97,6 +108,13 @@ export function Navbar() {
               className="rounded-lg px-3 py-2 text-sm font-semibold text-indigo-700 hover:bg-indigo-50"
             >
               Developer Dashboard
+            </Link>
+            <Link
+              href="/settings"
+              onClick={() => setMobileOpen(false)}
+              className="rounded-lg px-3 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-100"
+            >
+              Account Settings
             </Link>
           </nav>
         </div>

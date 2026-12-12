@@ -150,16 +150,70 @@ export async function getAuthenticatedProfile(): Promise<UserProfile | null> {
 
   const { data } = await supabase
     .from("profiles")
-    .select("id, email, agency_name, plan")
+    .select(
+      "id, email, full_name, agency_name, avatar_url, website_url, bio, role, plan, created_at"
+    )
     .eq("id", user.id)
     .maybeSingle();
+
+  const rawProviders = Array.isArray(user.app_metadata?.providers)
+    ? (user.app_metadata.providers as string[])
+    : user.app_metadata?.provider
+      ? [String(user.app_metadata.provider)]
+      : ["email"];
 
   return {
     id: user.id,
     email: data?.email ?? user.email ?? "",
+    fullName: data?.full_name ?? "",
     agencyName: data?.agency_name ?? "Independent Studio",
+    avatarUrl: data?.avatar_url ?? "",
+    websiteUrl: data?.website_url ?? "",
+    bio: data?.bio ?? "",
+    role: data?.role === "admin" ? "admin" : "member",
     plan: (data?.plan as UserPlan) ?? "starter",
+    providers: rawProviders,
+    createdAt: data?.created_at ?? user.created_at,
   };
+}
+
+export async function sbUpdateUserProfile(input: {
+  fullName: string;
+  agencyName: string;
+  websiteUrl: string;
+  bio: string;
+  avatarUrl?: string;
+}): Promise<UserProfile> {
+  const supabase = await createSupabaseServerClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) {
+    throw new Error("You must be signed in to update your profile.");
+  }
+
+  const updatePayload: Record<string, string> = {
+    full_name: input.fullName,
+    agency_name: input.agencyName,
+    website_url: input.websiteUrl,
+    bio: input.bio,
+  };
+  if (input.avatarUrl !== undefined) {
+    updatePayload.avatar_url = input.avatarUrl;
+  }
+
+  const { error } = await supabase
+    .from("profiles")
+    .update(updatePayload)
+    .eq("id", user.id);
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  const refreshed = await getAuthenticatedProfile();
+  if (!refreshed) throw new Error("Profile updated but could not be reloaded.");
+  return refreshed;
 }
 
 export async function sbListOwnerProjects(ownerId: string): Promise<Project[]> {

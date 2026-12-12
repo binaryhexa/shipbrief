@@ -52,3 +52,23 @@ export const updateScopeRequestSchema = z.object({
 export const demoPreviewSchema = z.object({
   repoUrl: z.string().min(3, "Enter a GitHub repository URL or owner/repo"),
 });
+
+export const updateProfileSchema = z.object({
+  fullName: z.string().trim().max(80, "Name must be 80 characters or fewer"),
+  agencyName: z
+    .string()
+    .trim()
+    .min(2, "Studio / display name must be at least 2 characters")
+    .max(80),
+  websiteUrl: z
+    .string()
+    .trim()
+    .max(200)
+    .refine(
+      (val) =>
+        val === "" || val.startsWith("https://") || val.startsWith("http://"),
+      "Website must start with https:// or http://"
+    ),
+  bio: z.string().trim().max(300, "Bio must be 300 characters or fewer"),
+  avatarUrl: z.string().trim().max(500).optional(),
+});

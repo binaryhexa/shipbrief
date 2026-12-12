@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Crown, LogOut } from "lucide-react";
+import { Crown, LogOut, UserCog } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { buildPolarCheckoutUrl } from "@/lib/billing/polar";
@@ -11,6 +11,16 @@ import type { UserProfile } from "@/types/project";
 
 interface AccountPlanCardProps {
   profile: UserProfile | null;
+}
+
+function getInitials(profile: UserProfile): string {
+  const source = profile.fullName || profile.agencyName || profile.email || "SB";
+  return source
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase() ?? "")
+    .join("");
 }
 
 export function AccountPlanCard({ profile }: AccountPlanCardProps) {
@@ -41,13 +51,27 @@ export function AccountPlanCard({ profile }: AccountPlanCardProps) {
   return (
     <div className="mt-4 rounded-2xl border border-zinc-200 bg-white p-4 shadow-2xs">
       <div className="flex items-center justify-between gap-2">
-        <div className="min-w-0">
-          <p className="truncate text-xs font-semibold text-zinc-900">
-            {profile.agencyName}
-          </p>
-          <p className="truncate text-[11px] text-zinc-500">{profile.email}</p>
+        <div className="flex min-w-0 items-center gap-2.5">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-zinc-200 bg-indigo-50 text-xs font-bold text-indigo-700">
+            {profile.avatarUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={profile.avatarUrl}
+                alt={profile.fullName || profile.agencyName}
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <span>{getInitials(profile)}</span>
+            )}
+          </div>
+          <div className="min-w-0">
+            <p className="truncate text-xs font-semibold text-zinc-900">
+              {profile.fullName || profile.agencyName}
+            </p>
+            <p className="truncate text-[11px] text-zinc-500">{profile.email}</p>
+          </div>
         </div>
-        <Badge tone={isPaid ? "emerald" : "neutral"}>
+        <Badge tone={isPaid ? "emerald" : "neutral"} className="shrink-0">
           {profile.plan === "lifetime"
             ? "Lifetime"
             : profile.plan === "pro"
@@ -95,18 +119,28 @@ export function AccountPlanCard({ profile }: AccountPlanCardProps) {
         </div>
       )}
 
-      {profile.id !== "local_dev" && (
-        <Button
-          variant="ghost"
-          size="sm"
-          disabled={signingOut}
-          onClick={() => void handleSignOut()}
-          className="mt-3 w-full justify-start text-zinc-500"
+      <div className="mt-3 flex flex-col gap-1 border-t border-zinc-100 pt-2.5">
+        <Link
+          href="/settings"
+          className="inline-flex h-8 items-center gap-2 rounded-lg px-2.5 text-xs font-medium text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 transition-colors"
         >
-          <LogOut className="h-3.5 w-3.5" />
-          {signingOut ? "Signing out..." : "Sign Out"}
-        </Button>
-      )}
+          <UserCog className="h-3.5 w-3.5 text-zinc-500" />
+          Account Settings
+        </Link>
+
+        {profile.id !== "local_dev" && (
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={signingOut}
+            onClick={() => void handleSignOut()}
+            className="w-full justify-start px-2.5 text-zinc-500"
+          >
+            <LogOut className="h-3.5 w-3.5" />
+            {signingOut ? "Signing out..." : "Sign Out"}
+          </Button>
+        )}
+      </div>
     </div>
   );
 }

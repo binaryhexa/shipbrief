@@ -22,6 +22,7 @@ import {
   sbPublishUpdates,
   sbUpdateMilestoneStatus,
   sbUpdateScopeRequest,
+  sbUpdateUserProfile,
 } from "./supabase-store";
 
 export async function getCurrentUserProfile(): Promise<UserProfile | null> {
@@ -29,11 +30,41 @@ export async function getCurrentUserProfile(): Promise<UserProfile | null> {
     return {
       id: "local_dev",
       email: "local@shipbrief.dev",
+      fullName: "Local Developer",
       agencyName: "Local Demo Workspace",
+      avatarUrl: "",
+      websiteUrl: "",
+      bio: "",
+      role: "member",
       plan: "pro",
+      providers: ["email"],
     };
   }
   return getAuthenticatedProfile();
+}
+
+export async function updateCurrentUserProfile(input: {
+  fullName: string;
+  agencyName: string;
+  websiteUrl: string;
+  bio: string;
+  avatarUrl?: string;
+}): Promise<UserProfile> {
+  if (!isSupabaseConfigured()) {
+    return {
+      id: "local_dev",
+      email: "local@shipbrief.dev",
+      fullName: input.fullName,
+      agencyName: input.agencyName,
+      avatarUrl: input.avatarUrl ?? "",
+      websiteUrl: input.websiteUrl,
+      bio: input.bio,
+      role: "member",
+      plan: "pro",
+      providers: ["email"],
+    };
+  }
+  return sbUpdateUserProfile(input);
 }
 
 export async function listDashboardProjects(): Promise<{
