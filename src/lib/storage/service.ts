@@ -43,7 +43,7 @@ export async function getCurrentUserProfile(): Promise<UserProfile | null> {
   return getAuthenticatedProfile();
 }
 
-export async function updateCurrentUserProfile(input: {
+export async function  updateCurrentUserProfile(input: {
   fullName: string;
   agencyName: string;
   websiteUrl: string;
